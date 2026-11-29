@@ -95,7 +95,7 @@ def verify(trials, refinement, overload):
     assert overload["static_hold"]["required_nm"] > overload["physical_limit_nm"]
 
 
-def machine():
+def machine(extra_inputs=()):
     cpu = "unknown"
     cpuinfo = Path("/proc/cpuinfo")
     if cpuinfo.exists():
@@ -111,7 +111,7 @@ def machine():
         cpu=cpu, platform=platform.system(), python=platform.python_version(),
         numpy=np.__version__, scipy=scipy.__version__, mujoco=mj.__version__,
         rust=subprocess.check_output(["rustc", "--version"], text=True).strip(),
-        input_sha256={str(path.relative_to(ROOT)): sha256(path.read_bytes()).hexdigest() for path in inputs},
+        input_sha256={str(path.relative_to(ROOT)): sha256(path.read_bytes()).hexdigest() for path in (*inputs, *extra_inputs)},
         model_revision=subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True, cwd=ROOT / ".vendor/menagerie",
         ).strip(),
