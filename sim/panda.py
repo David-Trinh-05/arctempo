@@ -20,7 +20,8 @@ WAYPOINTS = [
 VELOCITY = np.array([2.175] * 4 + [2.61] * 3)
 ACCELERATION = np.array([8, 6, 8, 8, 10, 10, 10], dtype=float)
 TORQUE = np.array([87] * 4 + [12] * 3, dtype=float)
-# Torque headroom for the tracking controller.
+# Reference margins leave room for sampled feedback and integration.
+PLANNING_ACCELERATION = 0.98 * ACCELERATION
 PLANNING_TORQUE = 0.96 * TORQUE
 PATH_SPEED_CAP = 20.0
 PAYLOADS = (0.5, 3.0, 7.0)

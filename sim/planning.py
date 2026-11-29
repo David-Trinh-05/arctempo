@@ -15,7 +15,7 @@ from toppra.constraint import (
 )
 
 from panda import (
-    ACCELERATION, KNOTS, PATH, PATH_SPEED_CAP, PLANNING_TORQUE, ROOT,
+    PLANNING_ACCELERATION, KNOTS, PATH, PATH_SPEED_CAP, PLANNING_TORQUE, ROOT,
     VELOCITY, WAYPOINTS,
 )
 
@@ -77,7 +77,7 @@ def prepare(dynamics, grid):
         cap = min(PATH_SPEED_CAP**2, np.min((VELOCITY[active] / q1[active])**2, initial=np.inf))
         rows = []
         for offset, a, b, c, limit in [
-            (0, q1, q2, np.zeros(7), ACCELERATION),
+            (0, q1, q2, np.zeros(7), PLANNING_ACCELERATION),
             (14, *dynamics.coefficients(s), PLANNING_TORQUE),
         ]:
             for j in range(7):
@@ -106,7 +106,7 @@ def rust_solve(nodes, repeat=1):
 def reference_solve(dynamics, grid, repeat=1):
     constraints = [
         JointVelocityConstraint(VELOCITY),
-        JointAccelerationConstraint(ACCELERATION, DiscretizationType.Interpolation),
+        JointAccelerationConstraint(PLANNING_ACCELERATION, DiscretizationType.Interpolation),
         JointTorqueConstraint(
             dynamics.inverse, np.c_[-PLANNING_TORQUE, PLANNING_TORQUE], np.zeros(7),
             DiscretizationType.Interpolation,
@@ -147,7 +147,7 @@ def evaluate(dynamics, s, speed, acceleration):
 def utilization(dynamics, s, speed, acceleration):
     _, qd, qdd, effort = evaluate(dynamics, s, speed, acceleration)
     return np.array([
-        np.max(abs(qd) / VELOCITY), np.max(abs(qdd) / ACCELERATION),
+        np.max(abs(qd) / VELOCITY), np.max(abs(qdd) / PLANNING_ACCELERATION),
         np.max(abs(effort) / PLANNING_TORQUE),
     ])
 
@@ -192,7 +192,7 @@ def fixed_timing(dynamics):
     ]) - static
     peak_velocity = np.max([abs(PATH(s, 1) * sd) / VELOCITY for s, sd, _ in samples])
     peak_acceleration = np.max([
-        abs(PATH(s, 2) * sd**2 + PATH(s, 1) * u) / ACCELERATION for s, sd, u in samples
+        abs(PATH(s, 2) * sd**2 + PATH(s, 1) * u) / PLANNING_ACCELERATION for s, sd, u in samples
     ])
     # All sampled limits are affine in 1 / duration². Intersect them exactly
     # so a torque bound that requires dynamic compensation is handled as well.
