@@ -15,14 +15,13 @@ from toppra.constraint import (
 )
 
 from panda import (
-    PLANNING_ACCELERATION, KNOTS, PATH, PATH_SPEED_CAP, PLANNING_TORQUE, ROOT,
-    PLANNING_VELOCITY, WAYPOINTS,
+    PATH_SPEED_CAP, PLANNING_ACCELERATION, PLANNING_TORQUE, PLANNING_VELOCITY, ROOT,
 )
 
 BINARY = ROOT / "target/release/arctempo"
 LABELS = [
     f"{quantity} joint {joint + 1} {bound}"
-    for quantity in ["acceleration", "torque"]
+    for quantity in ["acceleration", "torque", "torque at upper payload mass"]
     for joint in range(7)
     for bound in ["upper", "lower"]
 ]
@@ -69,22 +68,42 @@ class Quintic:
         )
 
 
-def prepare(dynamics, grid):
+def bound_rows(offset, a, b, c, limit):
+    for joint in range(len(limit)):
+        yield a[joint], b[joint], limit[joint] - c[joint], offset + 2 * joint
+        yield -a[joint], -b[joint], limit[joint] + c[joint], offset + 2 * joint + 1
+
+
+def prepare(dynamics, grid, *, upper=None):
+    """Discretize kinematics once and torque for each supplied endpoint model."""
     nodes = []
     for s in grid:
-        q1, q2 = PATH(s, 1), PATH(s, 2)
+        q1, q2 = dynamics.path(s, 1), dynamics.path(s, 2)
         active = abs(q1) > 1e-12
         cap = min(PATH_SPEED_CAP**2, np.min((PLANNING_VELOCITY[active] / q1[active])**2, initial=np.inf))
-        rows = []
-        for offset, a, b, c, limit in [
-            (0, q1, q2, np.zeros(7), PLANNING_ACCELERATION),
-            (14, *dynamics.coefficients(s), PLANNING_TORQUE),
-        ]:
-            for j in range(7):
-                rows.append((a[j], b[j], limit[j] - c[j], offset + 2 * j))
-                rows.append((-a[j], -b[j], limit[j] + c[j], offset + 2 * j + 1))
+        rows = list(bound_rows(0, q1, q2, np.zeros_like(q1), PLANNING_ACCELERATION))
+        rows.extend(bound_rows(14, *dynamics.coefficients(s), PLANNING_TORQUE))
+        if upper is not None:
+            rows.extend(bound_rows(28, *upper.coefficients(s), PLANNING_TORQUE))
         nodes.append(dict(s=s, max_x=cap, rows=rows))
     return nodes
+
+
+def plan_payload_interval(lower, upper, grid, repeat=1):
+    """Retime one path for all masses between two models of the same rigid load."""
+    if lower.path is not upper.path or lower.payload_kg > upper.payload_kg:
+        raise ValueError("expected ordered mass endpoints on the same path")
+    grid = np.asarray(grid, dtype=float)
+    if (grid.ndim != 1 or len(grid) < 2 or not np.isfinite(grid).all()
+            or np.any(np.diff(grid) <= 0) or grid[0] != lower.path.x[0]
+            or grid[-1] != lower.path.x[-1]):
+        raise ValueError("expected an increasing grid that spans the entire path")
+    models = (lower,) if lower.payload_kg == upper.payload_kg else (lower, upper)
+    for model in models:
+        hold = static_violation(model)
+        if hold is not None:
+            return None, dict(status="static_hold", payload_kg=model.payload_kg, **hold)
+    return rust_solve(prepare(lower, grid, upper=models[1] if len(models) > 1 else None), repeat)
 
 
 def rust_solve(nodes, repeat=1):
@@ -112,7 +131,7 @@ def reference_solve(dynamics, grid, repeat=1):
             DiscretizationType.Interpolation,
         ),
     ]
-    path = ta.SplineInterpolator(KNOTS, WAYPOINTS)
+    path = ta.SplineInterpolator(dynamics.path.x, dynamics.path(dynamics.path.x))
     method = TOPPRA(constraints, path, gridpoints=grid, solver_wrapper="seidel")
     timings = []
     for _ in range(repeat):
@@ -126,7 +145,7 @@ def reference_solve(dynamics, grid, repeat=1):
 
 def static_violation(dynamics):
     """A mandatory rest boundary must support gravity even after retiming."""
-    for endpoint in [0.0, 1.0]:
+    for endpoint in (dynamics.path.x[0], dynamics.path.x[-1]):
         gravity = dynamics.coefficients(endpoint)[2]
         index = int(np.argmax(abs(gravity) / PLANNING_TORQUE))
         if abs(gravity[index]) > PLANNING_TORQUE[index]:
@@ -138,9 +157,10 @@ def static_violation(dynamics):
 
 
 def evaluate(dynamics, s, speed, acceleration):
-    q = PATH(s)
-    qd = PATH(s, 1) * speed
-    qdd = PATH(s, 2) * speed**2 + PATH(s, 1) * acceleration
+    path = dynamics.path
+    q = path(s)
+    qd = path(s, 1) * speed
+    qdd = path(s, 2) * speed**2 + path(s, 1) * acceleration
     return q, qd, qdd, dynamics.inverse(q, qd, qdd)
 
 
@@ -190,9 +210,9 @@ def fixed_timing(dynamics):
         evaluate(dynamics, s, speed, acceleration)[3]
         for s, speed, acceleration in samples
     ]) - static
-    peak_velocity = np.max([abs(PATH(s, 1) * sd) / PLANNING_VELOCITY for s, sd, _ in samples])
+    peak_velocity = np.max([abs(dynamics.path(s, 1) * sd) / PLANNING_VELOCITY for s, sd, _ in samples])
     peak_acceleration = np.max([
-        abs(PATH(s, 2) * sd**2 + PATH(s, 1) * u) / PLANNING_ACCELERATION for s, sd, u in samples
+        abs(dynamics.path(s, 2) * sd**2 + dynamics.path(s, 1) * u) / PLANNING_ACCELERATION for s, sd, u in samples
     ])
     # All sampled limits are affine in 1 / duration². Intersect them exactly
     # so a torque bound that requires dynamic compensation is handled as well.

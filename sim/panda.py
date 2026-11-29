@@ -65,17 +65,19 @@ def model_xml(payload):
     return root
 
 
-def make_model(payload):
+def make_model(payload, path=PATH):
+    if not np.isfinite(payload) or payload <= 0:
+        raise ValueError("payload mass must be finite and positive")
     root = model_xml(payload)
     model = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
     data = mj.MjData(model)
     # The pads mark the endpoints. The payload is rigidly mounted for this
     # transport experiment, and the pads are visual markers.
-    for index, color in [(0, "0.15 0.31 0.43 1"), (-1, "0.23 0.38 0.33 1")]:
-        data.qpos[:] = WAYPOINTS[index]
+    for endpoint, color in [(path.x[0], "0.15 0.31 0.43 1"), (path.x[-1], "0.23 0.38 0.33 1")]:
+        data.qpos[:] = path(endpoint)
         mj.mj_forward(model, data)
         x, y, z = data.body("payload").xpos
-        pad_bottom = z - 0.082
+        pad_bottom = max(z - 0.082, -0.35)
         ET.SubElement(
             root.find("worldbody"), "geom", type="box",
             size=f"0.07 0.07 {(pad_bottom + 0.36) / 2}",
@@ -90,10 +92,15 @@ def make_model(payload):
 
 
 class Dynamics:
-    def __init__(self, model):
+    def __init__(self, model, path=PATH):
+        self.path = path
         self.model = model
         self.data = mj.MjData(model)
         self.mass = np.empty((model.nv, model.nv))
+
+    @property
+    def payload_kg(self):
+        return float(self.model.body("payload").mass[0])
 
     def inverse(self, q, qd, qdd):
         """Compute generalized motor effort M(q) qdd + bias(q, qd)."""
@@ -105,7 +112,7 @@ class Dynamics:
 
     def coefficients(self, s):
         """Return columns a, b, c such that torque = a*u + b*x + c."""
-        q, tangent, curvature = (PATH(s, order) for order in range(3))
+        q, tangent, curvature = (self.path(s, order) for order in range(3))
         zero = np.zeros_like(q)
         gravity = self.inverse(q, zero, zero)
         curvature_torque = self.inverse(q, tangent, curvature) - gravity

@@ -37,12 +37,16 @@ class Replay:
         }
 
 
-def replay(dynamics, profile, settle=0.4):
+def replay(dynamics, profile, settle=0.4, *, controller=None):
+    """Track a profile with an optional model distinct from the simulated plant."""
+    controller = dynamics if controller is None else controller
+    if dynamics.path is not controller.path:
+        raise ValueError("plant and controller must share the reference path")
     # Separate state from the inverse dynamics workspace. Integrate the actual
     # model from feedback and bounded actuator effort, starting at rest.
     model = dynamics.model
     plant = mj.MjData(model)
-    plant.qpos[:] = evaluate(dynamics, *profile.state(0))[0]
+    plant.qpos[:] = dynamics.path(profile.state(0)[0])
     step = model.opt.timestep
     count = int(np.ceil((profile.duration + settle) / step)) + 1
     times = np.arange(count) * step
@@ -50,12 +54,12 @@ def replay(dynamics, profile, settle=0.4):
     position, commanded, applied, desired, velocity, acceleration = arrays
     contacts = np.empty(count, dtype=int)
     for i, time in enumerate(times):
-        q, qd, qdd, feedforward = evaluate(dynamics, *profile.state(time))
+        q, qd, _, feedforward = evaluate(controller, *profile.state(time))
         position[i] = plant.qpos
         velocity[i] = plant.qvel
         desired[i] = q
         # Computed torque with inertia-weighted PD feedback.
-        commanded[i] = feedforward + dynamics.mass @ (
+        commanded[i] = feedforward + controller.mass @ (
             400 * (q - plant.qpos) + 40 * (qd - plant.qvel)
         )
         applied[i] = np.clip(commanded[i], -TORQUE, TORQUE)
