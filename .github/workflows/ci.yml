@@ -34,6 +34,8 @@ jobs:
       - run: cargo build --locked --release --features cli
       - run: python sim/check_planning.py
       - run: python sim/check_payload.py
+      - run: python sim/check_extrema.py
+      - run: python sim/plan_payload.py --min-kg 3 --max-kg 7 --nodes 17
       - run: python sim/benchmark.py --verify --repeats 6
       - run: python sim/benchmark_payload.py --verify --repeats 4
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

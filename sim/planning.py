@@ -14,6 +14,7 @@ from toppra.constraint import (
     JointVelocityConstraint,
 )
 
+from extrema import kinematic_extrema
 from panda import (
     PATH_SPEED_CAP, PLANNING_ACCELERATION, PLANNING_TORQUE, PLANNING_VELOCITY, ROOT,
 )
@@ -186,13 +187,24 @@ def audit(dynamics, trajectory, interior=7):
     return np.array(ratios)
 
 
-def refined_solve(dynamics, grid, tolerance=0.002, max_rounds=6):
+def audit_extrema(dynamics, trajectory, interior=7):
+    """Check polynomial kinematics at extrema and torque at sampled points."""
+    sampled_torque = audit(dynamics, trajectory, interior=interior)[:, 2]
+    return np.column_stack((kinematic_extrema(dynamics.path, trajectory), sampled_torque))
+
+
+def refined_solve(dynamics, grid, tolerance=0.002, max_rounds=6, *, upper=None):
     history = []
     for _ in range(max_rounds + 1):
-        trajectory, info = rust_solve(prepare(dynamics, grid))
+        if upper is None:
+            trajectory, info = rust_solve(prepare(dynamics, grid))
+        else:
+            trajectory, info = plan_payload_interval(dynamics, upper, grid)
         if trajectory is None:
             return None, info, history
-        ratios = audit(dynamics, trajectory)
+        ratios = audit_extrema(dynamics, trajectory)
+        if upper is not None and upper.payload_kg != dynamics.payload_kg:
+            ratios = np.maximum(ratios, audit_extrema(upper, trajectory))
         peak = float(ratios.max())
         history.append(dict(nodes=len(grid), max_ratio=peak))
         bad = np.max(ratios, axis=1) > 1 + tolerance

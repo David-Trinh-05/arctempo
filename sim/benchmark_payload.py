@@ -10,7 +10,7 @@ from scipy.interpolate import CubicSpline
 
 from benchmark import machine, p95
 from panda import Dynamics, ROOT, make_model
-from planning import audit, plan_payload_interval
+from planning import audit_extrema, plan_payload_interval
 from replay import replay
 
 CORPUS = ROOT / "sim/data/payload_paths.json"
@@ -31,7 +31,7 @@ def load_paths(source=CORPUS):
 def run_motion(plant, controller, plan, info):
     if plan is None:
         return dict(status=info["status"], diagnostic=info)
-    ratios = audit(plant, plan, interior=15).max(axis=0)
+    ratios = audit_extrema(plant, plan, interior=31).max(axis=0)
     trace = replay(plant, plan, controller=controller)
     metrics = trace.metrics()
     return dict(
@@ -127,7 +127,9 @@ def verify(trials):
         if interval["status"] != "executed":
             continue
         assert nominal["status"] == exact["status"] == "executed", case
-        assert interval["plan_torque_ratio"] <= 1 + AUDIT_TOLERANCE, interval
+        assert max(interval[k] for k in (
+            "plan_velocity_ratio", "plan_acceleration_ratio", "plan_torque_ratio",
+        )) <= 1 + AUDIT_TOLERANCE, interval
         assert interval["contact_steps"] == 0, interval
         assert interval["duration_s"] + 1e-7 >= exact["duration_s"], case
 

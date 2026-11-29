@@ -104,7 +104,7 @@ def machine(extra_inputs=()):
     inputs = [
         ROOT / "Cargo.toml", ROOT / "Cargo.lock", *sorted((ROOT / "src").rglob("*.rs")),
         *[ROOT / "sim" / name for name in (
-            "benchmark.py", "fetch_model.sh", "panda.py", "planning.py", "replay.py", "requirements.txt",
+            "benchmark.py", "extrema.py", "fetch_model.sh", "panda.py", "planning.py", "replay.py", "requirements.txt",
         )],
     ]
     return dict(
