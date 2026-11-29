@@ -1,0 +1,285 @@
+{
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "platform": "Linux",
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "scipy": "1.14.1",
+    "mujoco": "3.3.7",
+    "rust": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "source": "5db627e5702e1a7cf039142438f759cbeab8c406"
+  },
+  "repeats": 101,
+  "fixed_grid_nodes": 65,
+  "trials": [
+    {
+      "method": "quintic",
+      "mass_kg": 0.5,
+      "duration_s": 2.6032699619186728,
+      "plan_velocity_ratio": 1.0000091896344239,
+      "plan_acceleration_ratio": 0.5529841350324521,
+      "plan_torque_ratio": 0.540109016694136,
+      "peak_error_rad": 0.0002066074800104456,
+      "rms_error_rad": 5.64192028454581e-05,
+      "final_error_rad": 8.662690176297616e-08,
+      "peak_velocity_ratio": 0.9995920595369588,
+      "peak_acceleration_ratio": 0.5413776299302765,
+      "peak_requested_torque_ratio": 0.5184761357098586,
+      "peak_applied_torque_ratio": 0.5184761357098586,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0
+    },
+    {
+      "method": "toppra",
+      "mass_kg": 0.5,
+      "duration_s": 1.4690296512306007,
+      "plan_velocity_ratio": 1.0011076462558468,
+      "plan_acceleration_ratio": 1.0001273835908138,
+      "plan_torque_ratio": 0.6559166902853899,
+      "peak_error_rad": 0.000368854630516946,
+      "rms_error_rad": 0.00012165967449948183,
+      "final_error_rad": 1.9035633890274184e-06,
+      "peak_velocity_ratio": 1.0009481858221136,
+      "peak_acceleration_ratio": 0.9916160366339088,
+      "peak_requested_torque_ratio": 0.6294750947257093,
+      "peak_applied_torque_ratio": 0.6294750947257093,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0,
+      "solve_p95_ms": 0.69906875,
+      "solve_first_ms": 0.798372
+    },
+    {
+      "method": "arctempo",
+      "mass_kg": 0.5,
+      "duration_s": 1.4690296164103624,
+      "plan_velocity_ratio": 1.0011076511835562,
+      "plan_acceleration_ratio": 1.0001273983580263,
+      "plan_torque_ratio": 0.6559167050243931,
+      "peak_error_rad": 0.00036885354141058535,
+      "rms_error_rad": 0.00012165972282894272,
+      "final_error_rad": 1.9036023211072006e-06,
+      "peak_velocity_ratio": 1.000948186327338,
+      "peak_acceleration_ratio": 0.9916167085975509,
+      "peak_requested_torque_ratio": 0.6294751067892281,
+      "peak_applied_torque_ratio": 0.6294751067892281,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0,
+      "solve_p95_ms": 0.2875135,
+      "solve_first_ms": 0.298808
+    },
+    {
+      "method": "quintic",
+      "mass_kg": 3.0,
+      "duration_s": 2.6032699619186728,
+      "plan_velocity_ratio": 1.0000091896344239,
+      "plan_acceleration_ratio": 0.5529841350324521,
+      "plan_torque_ratio": 0.728271779215977,
+      "peak_error_rad": 0.0002063777981918813,
+      "rms_error_rad": 5.5866345476838675e-05,
+      "final_error_rad": 8.775662929672023e-08,
+      "peak_velocity_ratio": 0.9995922318293975,
+      "peak_acceleration_ratio": 0.5413754825018785,
+      "peak_requested_torque_ratio": 0.69910244532191,
+      "peak_applied_torque_ratio": 0.69910244532191,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0
+    },
+    {
+      "method": "toppra",
+      "mass_kg": 3.0,
+      "duration_s": 1.4690296512306007,
+      "plan_velocity_ratio": 1.0011076462558468,
+      "plan_acceleration_ratio": 1.0001273835908138,
+      "plan_torque_ratio": 0.8876353505671235,
+      "peak_error_rad": 0.00036882186783016024,
+      "rms_error_rad": 0.00012073479201578919,
+      "final_error_rad": 1.9233728828504937e-06,
+      "peak_velocity_ratio": 1.0009487012948446,
+      "peak_acceleration_ratio": 0.9916734094077908,
+      "peak_requested_torque_ratio": 0.8518523765068415,
+      "peak_applied_torque_ratio": 0.8518523765068415,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0,
+      "solve_p95_ms": 0.733141,
+      "solve_first_ms": 0.804697
+    },
+    {
+      "method": "arctempo",
+      "mass_kg": 3.0,
+      "duration_s": 1.4690296164103624,
+      "plan_velocity_ratio": 1.0011076511835562,
+      "plan_acceleration_ratio": 1.0001273983580263,
+      "plan_torque_ratio": 0.8876353710237821,
+      "peak_error_rad": 0.0003688207957552869,
+      "rms_error_rad": 0.00012073483784844596,
+      "final_error_rad": 1.9234121858557884e-06,
+      "peak_velocity_ratio": 1.000948701794068,
+      "peak_acceleration_ratio": 0.9916740829325702,
+      "peak_requested_torque_ratio": 0.8518523932754255,
+      "peak_applied_torque_ratio": 0.8518523932754255,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0,
+      "solve_p95_ms": 0.4179894999999994,
+      "solve_first_ms": 0.651648
+    },
+    {
+      "method": "quintic",
+      "mass_kg": 7.0,
+      "duration_s": 3.5711858260355687,
+      "plan_velocity_ratio": 0.7289718350803068,
+      "plan_acceleration_ratio": 0.2938503333743749,
+      "plan_torque_ratio": 1.0000004374556517,
+      "peak_error_rad": 0.0001122007484892773,
+      "rms_error_rad": 3.0643281289663225e-05,
+      "final_error_rad": 3.6299397820904744e-08,
+      "peak_velocity_ratio": 0.7287712242514888,
+      "peak_acceleration_ratio": 0.28781400610441055,
+      "peak_requested_torque_ratio": 0.9599832945041267,
+      "peak_applied_torque_ratio": 0.9599832945041267,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0
+    },
+    {
+      "method": "toppra",
+      "mass_kg": 7.0,
+      "duration_s": 2.233105137478396,
+      "plan_velocity_ratio": 1.001062389127395,
+      "plan_acceleration_ratio": 1.0001806673816644,
+      "plan_torque_ratio": 1.0000000027080644,
+      "peak_error_rad": 0.0003123015461903855,
+      "rms_error_rad": 8.208052706142239e-05,
+      "final_error_rad": 2.2644946962024903e-07,
+      "peak_velocity_ratio": 1.000875264186358,
+      "peak_acceleration_ratio": 0.9929613101263286,
+      "peak_requested_torque_ratio": 0.9601280466548903,
+      "peak_applied_torque_ratio": 0.9601280466548903,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0,
+      "solve_p95_ms": 0.71362155,
+      "solve_first_ms": 0.763361
+    },
+    {
+      "method": "arctempo",
+      "mass_kg": 7.0,
+      "duration_s": 2.2331048239501765,
+      "plan_velocity_ratio": 1.0010623814699144,
+      "plan_acceleration_ratio": 1.000180675195871,
+      "plan_torque_ratio": 1.0000000000000004,
+      "peak_error_rad": 0.0003123039459447252,
+      "rms_error_rad": 8.208061016518079e-05,
+      "final_error_rad": 2.2649164654886533e-07,
+      "peak_velocity_ratio": 1.0008752649928185,
+      "peak_acceleration_ratio": 0.9929641626813889,
+      "peak_requested_torque_ratio": 0.9601280883670645,
+      "peak_applied_torque_ratio": 0.9601280883670645,
+      "peak_requested_excess_nm": 0.0,
+      "saturation_steps": 0,
+      "contact_steps": 0,
+      "solve_p95_ms": 0.28470065,
+      "solve_first_ms": 0.595268
+    },
+    {
+      "method": "stale",
+      "mass_kg": 7.0,
+      "duration_s": 1.4690296164103624,
+      "plan_velocity_ratio": 1.0011076511835562,
+      "plan_acceleration_ratio": 1.0001273983580263,
+      "plan_torque_ratio": 1.2583852366228045,
+      "peak_error_rad": 0.610924802844512,
+      "rms_error_rad": 0.16656124503892922,
+      "final_error_rad": 0.610924802844512,
+      "peak_velocity_ratio": 1.1184645840148393,
+      "peak_acceleration_ratio": 3.2441573742330534,
+      "peak_requested_torque_ratio": 6.854369079671747,
+      "peak_applied_torque_ratio": 1.0,
+      "peak_requested_excess_nm": 509.33010993144194,
+      "saturation_steps": 1348,
+      "contact_steps": 0
+    }
+  ],
+  "resolution": [
+    {
+      "nodes": 9,
+      "duration_s": 2.418672178146722,
+      "node_ratio": 1.0000000000000002,
+      "dense_ratio": 1.0521955381215038,
+      "solve_p95_ms": 0.07717245
+    },
+    {
+      "nodes": 17,
+      "duration_s": 2.325704994250627,
+      "node_ratio": 1.0000000000000002,
+      "dense_ratio": 1.0119480652971855,
+      "solve_p95_ms": 0.1573406
+    },
+    {
+      "nodes": 33,
+      "duration_s": 2.2663751578671874,
+      "node_ratio": 1.0000000000000007,
+      "dense_ratio": 1.004106417524817,
+      "solve_p95_ms": 0.14276235
+    },
+    {
+      "nodes": 65,
+      "duration_s": 2.2331048239501765,
+      "node_ratio": 1.0000000000000022,
+      "dense_ratio": 1.0010623814699144,
+      "solve_p95_ms": 0.28831334999999997
+    },
+    {
+      "nodes": 129,
+      "duration_s": 2.2134370599748165,
+      "node_ratio": 1.0000000000000053,
+      "dense_ratio": 1.000296632763926,
+      "solve_p95_ms": 0.5688746999999997
+    },
+    {
+      "nodes": 257,
+      "duration_s": 2.202660936292463,
+      "node_ratio": 1.000000000000014,
+      "dense_ratio": 1.0000739370545237,
+      "solve_p95_ms": 1.0837472499999996
+    }
+  ],
+  "refinement": {
+    "rounds": [
+      {
+        "nodes": 9,
+        "max_ratio": 1.0519034663921953
+      },
+      {
+        "nodes": 10,
+        "max_ratio": 1.0119480652971855
+      },
+      {
+        "nodes": 12,
+        "max_ratio": 1.00409481720678
+      },
+      {
+        "nodes": 15,
+        "max_ratio": 1.0018047403902612
+      }
+    ],
+    "duration_s": 2.423832958571454,
+    "independent_dense_ratio": 1.0018047403902612
+  },
+  "overload": {
+    "mass_kg": 8.5,
+    "status": "infeasible",
+    "static_hold": {
+      "s": 1.0,
+      "joint": 2,
+      "required_nm": 89.51430907157703,
+      "planning_limit_nm": 83.52
+    },
+    "physical_limit_nm": 87.0
+  }
+}

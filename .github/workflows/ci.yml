@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --all-features
+      - run: cargo run --locked --example straight
+
+  simulation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: sim/requirements.txt
+      - run: python -m pip install -r sim/requirements.txt
+      - run: sim/fetch_model.sh
+      - run: cargo build --locked --release --features cli
+      - run: python sim/check_planning.py
+      - run: python sim/benchmark.py --verify --repeats 6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulation-benchmark
+          path: build/benchmark/

@@ -54,7 +54,12 @@ def model_xml(payload):
         world, "geom", name="floor", type="plane", pos="0 0 -0.36", size="2 2 0.05",
         rgba="0.20 0.24 0.30 1", contype="0", conaffinity="0",
     )
+    ET.SubElement(
+        world, "geom", type="box", pos="0 0 -0.18", size="0.125 0.125 0.18",
+        rgba="0.28 0.35 0.43 1", contype="0", conaffinity="0",
+    )
     visual = ET.SubElement(root, "visual")
+    ET.SubElement(visual, "headlight", ambient="0.35 0.36 0.38", diffuse="0.75 0.75 0.75")
     ET.SubElement(visual, "global", offwidth="1280", offheight="720")
     return root
 
@@ -69,6 +74,13 @@ def make_model(payload):
         data.qpos[:] = WAYPOINTS[index]
         mj.mj_forward(model, data)
         x, y, z = data.body("payload").xpos
+        pad_bottom = z - 0.082
+        ET.SubElement(
+            root.find("worldbody"), "geom", type="box",
+            size=f"0.07 0.07 {(pad_bottom + 0.36) / 2}",
+            pos=f"{x} {y} {(pad_bottom - 0.36) / 2}",
+            rgba="0.27 0.34 0.41 1", contype="0", conaffinity="0",
+        )
         ET.SubElement(
             root.find("worldbody"), "geom", type="box", size="0.13 0.13 0.015",
             pos=f"{x} {y} {z - 0.067}", rgba=color, contype="0", conaffinity="0",
