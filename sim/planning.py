@@ -16,7 +16,7 @@ from toppra.constraint import (
 
 from panda import (
     PLANNING_ACCELERATION, KNOTS, PATH, PATH_SPEED_CAP, PLANNING_TORQUE, ROOT,
-    VELOCITY, WAYPOINTS,
+    PLANNING_VELOCITY, WAYPOINTS,
 )
 
 BINARY = ROOT / "target/release/arctempo"
@@ -74,7 +74,7 @@ def prepare(dynamics, grid):
     for s in grid:
         q1, q2 = PATH(s, 1), PATH(s, 2)
         active = abs(q1) > 1e-12
-        cap = min(PATH_SPEED_CAP**2, np.min((VELOCITY[active] / q1[active])**2, initial=np.inf))
+        cap = min(PATH_SPEED_CAP**2, np.min((PLANNING_VELOCITY[active] / q1[active])**2, initial=np.inf))
         rows = []
         for offset, a, b, c, limit in [
             (0, q1, q2, np.zeros(7), PLANNING_ACCELERATION),
@@ -105,7 +105,7 @@ def rust_solve(nodes, repeat=1):
 
 def reference_solve(dynamics, grid, repeat=1):
     constraints = [
-        JointVelocityConstraint(VELOCITY),
+        JointVelocityConstraint(PLANNING_VELOCITY),
         JointAccelerationConstraint(PLANNING_ACCELERATION, DiscretizationType.Interpolation),
         JointTorqueConstraint(
             dynamics.inverse, np.c_[-PLANNING_TORQUE, PLANNING_TORQUE], np.zeros(7),
@@ -147,7 +147,7 @@ def evaluate(dynamics, s, speed, acceleration):
 def utilization(dynamics, s, speed, acceleration):
     _, qd, qdd, effort = evaluate(dynamics, s, speed, acceleration)
     return np.array([
-        np.max(abs(qd) / VELOCITY), np.max(abs(qdd) / PLANNING_ACCELERATION),
+        np.max(abs(qd) / PLANNING_VELOCITY), np.max(abs(qdd) / PLANNING_ACCELERATION),
         np.max(abs(effort) / PLANNING_TORQUE),
     ])
 
@@ -190,7 +190,7 @@ def fixed_timing(dynamics):
         evaluate(dynamics, s, speed, acceleration)[3]
         for s, speed, acceleration in samples
     ]) - static
-    peak_velocity = np.max([abs(PATH(s, 1) * sd) / VELOCITY for s, sd, _ in samples])
+    peak_velocity = np.max([abs(PATH(s, 1) * sd) / PLANNING_VELOCITY for s, sd, _ in samples])
     peak_acceleration = np.max([
         abs(PATH(s, 2) * sd**2 + PATH(s, 1) * u) / PLANNING_ACCELERATION for s, sd, u in samples
     ])

@@ -2,7 +2,7 @@
 
 ## Path dynamics
 
-Let a twice-differentiable path be $q$s$$, with $s$ increasing along the path. ArcTempo solves for $x = \dot{s}^2$ and $u = \ddot{s}$.
+Let a twice-differentiable path be $q(s)$, with $s$ increasing along the path. ArcTempo solves for $x = \dot{s}^2$ and $u = \ddot{s}$.
 
 ```text
 q_dot  = q'(s) sqrt(x)
@@ -26,11 +26,11 @@ The implementation follows TOPP-RA's backward/forward structure. Node spacing an
 ## Experimental protocol
 
 - **Geometry.** Five joint-space waypoints define a single cubic spline. The blue and green pads mark the start and end, and the workpiece remains attached to the flange. The model is fetched from the Franka Emika Panda directory at a pinned revision. The scene retains arm collision geometry. The payload and markers use noncolliding visual geometry. [Panda asset and license](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/franka_emika_panda)
-- **Limits.** Velocity limits and a declared acceleration envelope are shared. The planners use 98% of that acceleration envelope and 96% of the simulated actuator limits. The tracking loop applies the full actuator envelope. The acceleration headroom was added after execution with unit margin produced peaks up to 1.015 times the envelope. On the published replay, the highest ArcTempo acceleration ratio was 0.993.
+- **Limits.** Velocity limits and a declared acceleration envelope are shared. The planners use 99.8% of the velocity limit, 98% of the acceleration envelope and 96% of the simulated actuator limits. The tracking loop applies the full actuator envelope. The acceleration headroom was added after execution with unit margin produced peaks up to 1.015 times the envelope. A 0.2% velocity margin addresses the same issue for sampled execution. The validation step now requires both measured envelopes to hold during nominal replay.
 - **Comparators.** The tuned fixed quintic uses a single normalized ramp. Its duration is fit against 801 samples under the same reference limits. TOPPRA 0.6.3 uses the same geometric spline, discretized acceleration and torque with interpolation, Seidel's solver and the same rest boundaries. The Rust path speed cap is nonbinding in these trials. [TOPPRA documentation](https://hungpham2511.github.io/toppra/)
 - **Checks.** The dense audit evaluates both one-sided accelerations and 31 interior samples per segment for piecewise constant acceleration profiles, and 3,001 time samples for the quintic. The bisection experiment flags segments using seven interior samples and verifies the resulting profile on the denser grid. The 0.2% tolerance applies to sampled reference limits. A final static hold separately tests gravity for zero velocity and zero acceleration.
 - **Execution.** MuJoCo integrates at 1 ms with inertia-weighted PD feedback and feedforward inverse dynamics. The torque clamp is enforced at every step. The command before clipping, the applied effort and the plant state are recorded. Each trace includes 0.4 s of settling. Tracking error is the maximum absolute joint error over the complete trace. Reported transfer time is the planned end time, consistent with sub-milliradian tracking in the nominal replays.
-- **Timing.** Each p95 is over 100 warm solves, discarding the first. The Rust timer excludes serialization and stage-data preparation. The reference timer excludes TOPPRA construction and includes its Python call path. Runtime numbers characterize the measured setup and the respective APIs. Neither timestamp distinguishes CPU scheduling from compute.
+- **Timing.** Each p95 is over 100 warm solves, discarding the first. The Rust timer excludes serialization and stage-data preparation. The reference timer excludes TOPPRA construction and includes its Python call path. Runtime numbers characterize the measured setup and the respective APIs. Neither timestamp distinguishes CPU scheduling from compute. The result manifest records SHA-256 digests of the benchmark inputs and the fetched model revision.
 
 The static diagnostic uses a known payload and rigid-body gravity compensation. Unknown mass, flexible grasps, dynamic collision checking and hardware actuator dynamics require validation beyond these experiments. Piecewise constant path acceleration can jump at knots. The benchmark constrains acceleration and torque amplitudes. Continuous-time peak bounds and jerk constraints require a different discretization or extra verification.
 

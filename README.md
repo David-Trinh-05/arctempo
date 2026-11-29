@@ -2,7 +2,7 @@
 
 **Payload-aware trajectory retiming for robot arms, written in Rust.**
 
-ArcTempo assigns a time law to a prescribed joint-space path. It uses reachability analysis to account for joint velocity, acceleration and payload-dependent torque limits. On a simulated Franka Panda transfer with a 7 kg stress load, it reduced planned motion time from **3.571 s to 2.233 s**, tracked the trajectory within **0.31 mrad** peak joint error, and completed the replay without torque saturation.
+ArcTempo assigns a time law to a prescribed joint-space path. It uses reachability analysis to account for joint velocity, acceleration and payload-dependent torque limits. On a simulated Franka Panda transfer with a 7 kg stress load, it reduced planned motion time from **3.571 s to 2.234 s**, tracked the trajectory within **0.31 mrad** peak joint error, and completed the replay without torque saturation.
 
 [![Two Panda arms replay a transfer under the same model limits, with live joint torque bars.](docs/media/preview.png)](docs/media/arctempo.mp4?raw=1)
 
@@ -14,12 +14,12 @@ Each method retimes the same 7-DoF transfer from rest to rest. The quintic basel
 
 | Simulated load | Tuned quintic | TOPPRA | ArcTempo | Time saved vs. quintic |
 | ---: | ---: | ---: | ---: | ---: |
-| 0.5 kg | 2.603 s | 1.469 s | 1.469 s | 43.6% |
-| 3.0 kg | 2.603 s | 1.469 s | 1.469 s | 43.6% |
-| 7.0 kg | 3.571 s | 2.233 s | 2.233 s | 37.5% |
+| 0.5 kg | 2.608 s | 1.470 s | 1.470 s | 43.6% |
+| 3.0 kg | 2.608 s | 1.470 s | 1.470 s | 43.6% |
+| 7.0 kg | 3.571 s | 2.234 s | 2.234 s | 37.4% |
 
-- **Reference agreement.** Time laws agree with TOPPRA within 0.4 µs in duration across the three loads. Repeated Rust solves on the 65-node grid took 0.28–0.42 ms p95 on an i7-13700H, measured after constraint preparation. [Trial CSV](docs/results/trials.csv)
-- **Payload mismatch.** Replaying the 0.5 kg plan with a 7 kg load saturated the commanded effort in 1,348 control steps and produced 0.611 rad peak joint error. Retiming for 7 kg reduced these to zero saturation steps and 0.00031 rad. Both runs used a controller with the true payload model.
+- **Reference agreement.** Time laws agree with TOPPRA within 0.4 µs in duration across the three loads. Repeated Rust solves on the 65-node grid took 0.30–0.64 ms p95 on an i7-13700H, measured after constraint preparation. [Trial CSV](docs/results/trials.csv)
+- **Payload mismatch.** Replaying the 0.5 kg plan with a 7 kg load saturated the commanded effort in 1,347 control steps and produced 0.610 rad peak joint error. Retiming for 7 kg reduced these to zero saturation steps and 0.00031 rad. Both runs used a controller with the true payload model.
 - **Infeasible target.** At 8.5 kg the requested rest pose requires 89.51 Nm at joint 2, above its 87 Nm actuator limit. The static hold check rejects the move before execution.
 - **Between-node validation.** A 9-node profile met its limits at the nodes and exceeded them by 5.22% on a denser check. Targeted bisection reduced the peak sampled overshoot to 0.18% with 15 nodes.
 

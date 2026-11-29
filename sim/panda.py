@@ -21,6 +21,7 @@ VELOCITY = np.array([2.175] * 4 + [2.61] * 3)
 ACCELERATION = np.array([8, 6, 8, 8, 10, 10, 10], dtype=float)
 TORQUE = np.array([87] * 4 + [12] * 3, dtype=float)
 # Reference margins leave room for sampled feedback and integration.
+PLANNING_VELOCITY = 0.998 * VELOCITY
 PLANNING_ACCELERATION = 0.98 * ACCELERATION
 PLANNING_TORQUE = 0.96 * TORQUE
 PATH_SPEED_CAP = 20.0

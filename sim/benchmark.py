@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from hashlib import sha256
 import json
 import platform
 import subprocess
@@ -78,7 +79,7 @@ def verify(trials, refinement, overload):
         assert trial["contact_steps"] == 0, trial
         assert trial["saturation_steps"] == 0, trial
         assert trial["peak_acceleration_ratio"] <= 1.0, trial
-        assert trial["peak_velocity_ratio"] <= 1.002, trial
+        assert trial["peak_velocity_ratio"] <= 1.0, trial
     for mass in PAYLOADS:
         quintic, reference, candidate = [
             next(trial for trial in trials if trial["mass_kg"] == mass and trial["method"] == method)
@@ -100,11 +101,20 @@ def machine():
     if cpuinfo.exists():
         cpu = next((line.split(":", 1)[1].strip() for line in cpuinfo.read_text().splitlines()
                     if line.startswith("model name")), cpu)
+    inputs = [
+        ROOT / "Cargo.toml", ROOT / "Cargo.lock", *sorted((ROOT / "src").rglob("*.rs")),
+        *[ROOT / "sim" / name for name in (
+            "benchmark.py", "fetch_model.sh", "panda.py", "planning.py", "replay.py", "requirements.txt",
+        )],
+    ]
     return dict(
         cpu=cpu, platform=platform.system(), python=platform.python_version(),
         numpy=np.__version__, scipy=scipy.__version__, mujoco=mj.__version__,
         rust=subprocess.check_output(["rustc", "--version"], text=True).strip(),
-        source=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=ROOT).strip(),
+        input_sha256={str(path.relative_to(ROOT)): sha256(path.read_bytes()).hexdigest() for path in inputs},
+        model_revision=subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, cwd=ROOT / ".vendor/menagerie",
+        ).strip(),
     )
 
 
@@ -149,7 +159,7 @@ def main():
     (args.out / "results.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     columns = list(dict.fromkeys(key for row in trials for key in row))
     with (args.out / "trials.csv").open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=columns)
+        writer = csv.DictWriter(file, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(trials)
 
