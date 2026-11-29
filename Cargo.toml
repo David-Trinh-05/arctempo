@@ -6,3 +6,15 @@ rust-version = "1.85"
 description = "Reachability-based path retiming for robot manipulators"
 license = "MIT"
 repository = "https://github.com/David-Trinh-05/arctempo"
+
+[features]
+cli = ["dep:serde", "dep:serde_json"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
+
+[[bin]]
+name = "arctempo"
+path = "src/bin/arctempo.rs"
+required-features = ["cli"]
