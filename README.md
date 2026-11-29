@@ -8,6 +8,21 @@ ArcTempo assigns a time law to a prescribed joint-space path. It uses reachabili
 
 [Watch the demo](docs/media/arctempo.mp4?raw=1) · [Read the derivation and protocol](docs/method.md) · [Inspect the raw results](docs/results/results.json) · [CI](../../actions)
 
+## Payload uncertainty
+
+A single plan can now cover a declared mass interval for a rigidly attached object. Across nine evaluation paths and 54 offered scenarios, the interval planner executed 42 scenarios without torque saturation and refused 12 at the gravity hold check. On the 42 scenarios accepted by all three planners, it reduced saturation from **5 cases to 0** and tracking failures from **4 to 0** versus midpoint-mass planning with the same controller.
+
+| Evaluation outcome | Midpoint estimate | Payload interval | Exact mass |
+| --- | ---: | ---: | ---: |
+| Executed | 54 | 42 | 50 |
+| Refused | 0 | 12 | 4 |
+| Executed with torque saturation | 9 | 0 | 0 |
+| Executed with tracking failure | 8 | 0 | 0 |
+
+The median cycle-time change on paired scenarios was **0%**. Among the 15 slower plans it was **+6.47%**, with a worst case of **+31.84%**. The interval plan passed the reference audit in all 42 executed cases. Under controller mass mismatch, the simulated plant exceeded the velocity envelope in 10 and the acceleration envelope in 28 of those cases. [Protocol, audit and CLI usage](docs/payload.md) · [Trial data](docs/results/payload.json)
+
+![Evaluation decisions and paired change in planned transfer time under payload uncertainty.](docs/media/payload-benchmark.png)
+
 ## Benchmark
 
 Each method retimes the same 7-DoF transfer from rest to rest. The quintic baseline gets its own tuned duration for each load. TOPPRA and ArcTempo use the same 65-node path grid and torque envelope.
@@ -44,12 +59,15 @@ python -m pip install -r sim/requirements.txt
 cargo build --release --locked --features cli
 python sim/check_planning.py
 python sim/benchmark.py --verify
+python sim/plan_payload.py --min-kg 3 --max-kg 7 --nodes 17
+python sim/benchmark_payload.py --verify
 ```
 
-The run writes JSON metrics, a CSV and per-step NumPy replay traces under `build/benchmark/`. To regenerate the plot and video, install FFmpeg, DejaVu fonts and a working EGL renderer.
+The original benchmark writes JSON metrics, a CSV and per-step NumPy replay traces under `build/benchmark/`. The interval benchmark writes paired trial results under `build/payload/`. To regenerate the plot and video, install FFmpeg, DejaVu fonts and a working EGL renderer.
 
 ```sh
 python sim/plot_results.py
+python sim/plot_payload.py
 MUJOCO_GL=egl python sim/render_demo.py
 ```
 

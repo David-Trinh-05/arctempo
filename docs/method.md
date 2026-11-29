@@ -34,6 +34,10 @@ The implementation follows TOPP-RA's backward/forward structure. Node spacing an
 
 The static diagnostic uses a known payload and rigid-body gravity compensation. Unknown mass, flexible grasps, dynamic collision checking and hardware actuator dynamics require validation beyond these experiments. Piecewise constant path acceleration can jump at knots. The benchmark constrains acceleration and torque amplitudes. Continuous-time peak bounds and jerk constraints require a different discretization or extra verification.
 
+## Payload uncertainty
+
+The interval planner uses the same Rust constraint representation with torque rows from two rigid payload models. The follow-up study extends the evaluation to multiple paths, controller mass mismatch and polynomial extrema checks. [Interval formulation and evaluation](payload.md)
+
 ## JSON interface
 
 Build with `cargo build --release --locked --features cli` and pipe one JSON object to `target/release/arctempo`. The problem below uses a unit path with a midpoint and bounded path acceleration.
