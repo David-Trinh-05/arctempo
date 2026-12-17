@@ -23,6 +23,15 @@ The median cycle-time change on paired scenarios was **0%**. Among the 15 slower
 
 ![Evaluation decisions and paired change in planned transfer time under payload uncertainty.](docs/media/payload-benchmark.png)
 
+## From planning to execution
+
+**[Why did 28 runs exceed acceleration limits?](docs/motion.md)** I estimated payload mass from simulated static torque readings and added 3% to the motion time. Acceleration overruns fell from **28/42 to 0/42**. A stronger positive calibration bias brought them back in 14 of 28 additional tests.
+
+![Tracking comparison and a collision-checked arm motion](docs/media/motion.png)
+
+- [Jerk-limited timing](docs/motion.md#a-separate-jerk-limited-solver) · A Rust S-curve matched Ruckig durations on 18 scalar rest-to-rest moves.
+- [Obstacle avoidance](docs/motion.md#finding-a-path-around-a-box) · RRT-Connect, spline smoothing and torque-aware retiming passed MuJoCo replay for 12 seeds in one blocked scene.
+
 ## Benchmark
 
 Each method retimes the same 7-DoF transfer from rest to rest. The quintic baseline gets its own tuned duration for each load. TOPPRA and ArcTempo use the same 65-node path grid and torque envelope.
@@ -75,4 +84,4 @@ MUJOCO_GL=egl python sim/render_demo.py
 
 Construct a grid of `arctempo::Node` values from your geometric path and inverse dynamics. Each node supplies an upper bound on squared path speed and labeled affine constraints on path acceleration and squared speed. Call `Solver::solve` with the desired boundary speeds and sample the profile in seconds. Reuse the same solver to retain its workspace. The optional JSON CLI takes the same representation for controller or simulator adapters. [Rust example](examples/straight.rs) · [CLI contract](docs/method.md#json-interface)
 
-The included workcell uses a rigidly attached part, a known payload model and ideal generalized torque actuation. The 7 kg and 8.5 kg cases are simulation stress tests. Supervision, collision planning, jerk limits and hardware validation are outside the experiment’s scope. The numerical audit samples the trajectory and reports its tolerance. [Experimental protocol and limitations](docs/method.md#experimental-protocol)
+The included workcell uses a rigidly attached part, a known payload model and ideal generalized torque actuation. The 7 kg and 8.5 kg cases are simulation stress tests. The original fixed-path benchmark excludes collision planning and jerk constraints. All experiments here use simulation. The numerical audit samples the trajectory and reports its tolerance. [Experimental protocol and limitations](docs/method.md#experimental-protocol)

@@ -2,6 +2,7 @@
 name = "arctempo"
 version = "0.1.0"
 edition = "2024"
+default-run = "arctempo"
 rust-version = "1.85"
 description = "Reachability-based path retiming for robot manipulators"
 license = "MIT"
@@ -17,4 +18,9 @@ serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
 [[bin]]
 name = "arctempo"
 path = "src/bin/arctempo.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "scurve"
+path = "src/bin/scurve.rs"
 required-features = ["cli"]

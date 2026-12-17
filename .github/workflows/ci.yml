@@ -35,6 +35,10 @@ jobs:
       - run: python sim/check_planning.py
       - run: python sim/check_payload.py
       - run: python sim/check_extrema.py
+      - run: python sim/check_motion.py
+      - run: python sim/jerk.py
+      - run: python sim/obstacles.py
+      - run: python sim/tracking.py --jobs 2
       - run: python sim/plan_payload.py --min-kg 3 --max-kg 7 --nodes 17
       - run: python sim/benchmark.py --verify --repeats 6
       - run: python sim/benchmark_payload.py --verify --repeats 4
@@ -44,3 +48,4 @@ jobs:
           path: |
             build/benchmark/
             build/payload/
+            build/p2/

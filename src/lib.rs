@@ -5,7 +5,9 @@
 
 use std::fmt;
 
+mod scurve;
 mod solver;
+pub use scurve::SCurve;
 pub use solver::Solver;
 
 /// One affine upper bound in path coordinates.

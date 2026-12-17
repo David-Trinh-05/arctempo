@@ -3,3 +3,4 @@ numpy==1.26.4
 scipy==1.14.1
 toppra==0.6.3
 matplotlib==3.9.4
+ruckig==0.12.2
